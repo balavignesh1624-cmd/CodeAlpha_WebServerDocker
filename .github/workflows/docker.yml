@@ -1,0 +1,33 @@
+name: Docker Image CI
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source code
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t codealpha-web-server .
+
+      - name: Run container
+        run: docker run -d --name codealpha-web-server -p 8080:80 codealpha-web-server
+
+      - name: Test web page and health endpoint
+        run: |
+          sleep 3
+          curl --fail http://localhost:8080/
+          curl --fail http://localhost:8080/health
+
+      - name: Show container logs
+        if: always()
+        run: docker logs codealpha-web-server
